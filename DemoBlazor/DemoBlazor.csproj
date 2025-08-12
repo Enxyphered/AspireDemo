@@ -1,0 +1,40 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AspireDemo.ServiceDefaults\AspireDemo.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\DemoWasm\DemoWasm.csproj" />
+  </ItemGroup>
+
+  <Target Name="BuildAndCopyWasm" BeforeTargets="Build">
+    
+    <PropertyGroup>
+      <WasmProjectPath>..\DemoWasm</WasmProjectPath>
+      <WasmPublishDir>$(WasmProjectPath)\bin\Release\net9.0\publish\wwwroot</WasmPublishDir>
+      <WasmDestDir>wwwroot\wasm</WasmDestDir>
+    </PropertyGroup>
+
+    <!-- Step 1: Build & Publish Wasm files -->
+    <Message Importance="high" Text="=== Building WASM project ===" />
+    <Exec Command="dotnet publish $(WasmProjectPath) -c Release" />
+
+    <!-- Step 2: Delete existing wwwroot/wasm -->
+    <Message Importance="high" Text="=== Cleaning $(WasmDestDir) ===" />
+    <RemoveDir Directories="$(WasmDestDir)" />
+
+    <!-- Step 3: Copy newly published Wasm files to wwwroot/wasm -->
+    <ItemGroup>
+      <WasmFiles Include="$(WasmPublishDir)\**\*.*" />
+    </ItemGroup>
+    <Message Importance="high" Text="=== Copying @(WasmFiles-&gt;Count()) files to $(WasmDestDir) from $(WasmPublishDir) ===" />
+    <MakeDir Directories="$(WasmDestDir)" />
+    <Copy SourceFiles="@(WasmFiles)" DestinationFiles="@(WasmFiles->'$(WasmDestDir)\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="false" OverwriteReadOnlyFiles="true" />
+
+  </Target>
+
+</Project>
