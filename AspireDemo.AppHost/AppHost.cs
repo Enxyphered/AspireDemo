@@ -13,6 +13,7 @@ builder.AddDockerComposeEnvironment("prod")
             ep.IsExternal = true;
         });
         conf.WithEnvironment(ev => ev.EnvironmentVariables.Add("PORT", $"{defaultDashboardAppHttpPort}"));
+        //Disable if exposed to public!
         conf.WithEnvironment(ev => ev.EnvironmentVariables.Add("ASPIRE_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS", $"{true}"));
     });
 
@@ -27,5 +28,7 @@ var api = builder.AddProject<Projects.DemoApi>("demoapi", opt => opt.ExcludeLaun
 var wasm = builder.AddProject<Projects.DemoBlazor>("demowasm", opt => opt.ExcludeLaunchProfile = true)
     .WithHttpEndpoint(myWasmHttpPort, defaultAspNetCoreHttpPort, env: "PORT")
     .WithExternalHttpEndpoints();
+
+//Possible todo: Add cloudflared tunnel container to expose to web.
 
 builder.Build().Run();
